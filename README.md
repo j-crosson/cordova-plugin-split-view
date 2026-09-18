@@ -5,15 +5,21 @@
 
 ## iOS Split View
 
-Split View provides native split-view framing for webviews as well as tab-based framing for compact displays. This gives Cordova apps a native look and behavior that is difficult to fake using only HTML and Javascript.
+Split View provides native split-view framing for webviews as well as tab-based framing for compact displays. This gives Cordova apps a native look and behavior that is difficult to fake using only HTML and JavaScript.
 
-With this plugin, there is no need to change HTML/javascript content to support iOS 26: the native framing will automatically  adapt to iOS 26 or iOS 18 and below.
+With this plugin, there is no need to change HTML/JavaScript content to support iOS 26 or 27: the native framing will automatically  adapt to iOS 26 and 27  or iOS 18 and below.
 
 An iOS split view is a container that manages two or three child columns. 
 The plugin creates a split view and the child views, supplying each with a WebView. Child WebViews can manage the split view and communicate with each other. Tabs are an option for compact displays.
 
 
 ## What’s New
+
+## New in 2.4.5
+
+Disabled earlier-versions workarounds in iOS 26/27 that caused a cosmetic bug in iOS 27. Apple has removed the floating sidebars from iOS 27.  The plugin handles this change but be aware of things like background images if you wish to support iOS 26 too. See the Demo App to compare behaviors of new and old versions of iOS.
+ - https://github.com/j-crosson/cordova-plugin-split-view-demo
+
 
 ## 2.4.4
 
