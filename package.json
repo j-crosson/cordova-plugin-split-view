@@ -1,6 +1,6 @@
 {
   "name": "cordova-plugin-splitview",
-  "version": "2.4.5",
+  "version": "2.4.6",
   "description": "Native iOS Split View",
   "cordova": {
     "id": "cordova-plugin-splitview",
@@ -18,6 +18,7 @@
     "native",
     "cordova-ios",
     "cordova:plugin",
+    "Duo",
     "iOS26",
     "iOS27"
   ],

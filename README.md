@@ -7,7 +7,7 @@
 
 Split View provides native split-view framing for webviews as well as tab-based framing for compact displays. This gives Cordova apps a native look and behavior that is difficult to fake using only HTML and JavaScript.
 
-With this plugin, there is no need to change HTML/JavaScript content to support iOS 26 or 27: the native framing will automatically  adapt to iOS 26 and 27  or iOS 18 and below.
+With this plugin, there is no need to change HTML/JavaScript content to support iOS 26 or 27: the native framing will automatically  adapt to iOS 26 and 27 or iOS 18 and below.
 
 An iOS split view is a container that manages two or three child columns. 
 The plugin creates a split view and the child views, supplying each with a WebView. Child WebViews can manage the split view and communicate with each other. Tabs are an option for compact displays.
@@ -15,69 +15,26 @@ The plugin creates a split view and the child views, supplying each with a WebVi
 
 ## What’s New
 
-## New in 2.4.5
+## New in 2.4.6
 
-Disabled earlier-versions workarounds in iOS 26/27 that caused a cosmetic bug in iOS 27. Apple has removed the floating sidebars from iOS 27.  The plugin handles this change but be aware of things like background images if you wish to support iOS 26 too. See the Demo App to compare behaviors of new and old versions of iOS.
+ - Breaking Change: 
+Replaced "cordova.plugins.SplitView"  with "splitview".   For example, "cordova.plugins.SplitView.initChild();" becomes "splitview.initChild();".   A "Find and Replace in Workspace" will handle the change.
+
+* Cordova iOS 8.2.0 fix
+
+* Navigation Bar Minimization behavior options on iOS27+
+
+* Navigation Bar styles on iOS27+
+
+* Hide Navigation Bar effects on iOS27+
+
+- Navigation Bar properties have been moved into "NavBarProperties".  
+The old properties still work but are deprecated and will eventually go away.
+
+Navigation Bar behavior has changed yet again in iOS27 and is different on Duo.  Consult the demo app to see changes necessary to support Duo and get consistant behavior across platforms.  These changes are backwards compatible for all supported iOS versions.
+  
  - https://github.com/j-crosson/cordova-plugin-split-view-demo
 
-
-## 2.4.4
-
-* Transparent background option for Webviews. For iOS26 and later Liquid Glass effects.
-* Additional background/splashscreen options.
-
-Check out the Demo App to see the iOS 26 transparent background option as well as embedding using the new background/splashscreen options.
- - https://github.com/j-crosson/cordova-plugin-split-view-demo
-
-## 2.4.3
-
-The only important change is a fix for a memory leak in tabs.  An update is not necessary if you're not using tabs.  
-
-## 2.4.2
-
-* Bug fixes and updates for latest versions of iOS and Cordova.
-* Collection View updated to support View-Json demo.
-
-Newer versions of iOS have far fewer quirks than the minimum supported version. Be sure to test apps with the app's minimum supported version.
-
-## 2.4.1
-
-* Update for Cordova iOS 7.0
-
-## 2.4
-
-* New inset options
-* Hide-Navigation-Bar option
-* New TabBar options
-
-
-## 2.3
-* Collection View List (replaces classic-view TableView option)
-
-![ ](https://raw.githubusercontent.com/j-crosson/cordova-plugin-split-view/main/images/collectionViewFull.png)
-
-* Bug fixes
-
-## 2.2
-* Large Navigation Bar Titles in Primary View
-* Navigation Bar for Compact Tab View
-* Tab Bar Appearance options
-* Scrollbar  options
-* iOS 15 Appearance updates
-
-## 2.1
-* Navigation Bar buttons and context menus. 
-* Additional tab bar options, updated interface
-
-## 2.0
-* Supports either iOS14 and later  column-style layouts with two or three columns, or the classic split view. 
-* Supports separate compact-view tab bar.
-* Set properties via json.
-* Similar behavior for embedding and non-embedding cases.
-
-
-Except for the classic split view, this version no longer supports the TableView option.  Newer versions use a CollectionView. 
-Classic split view will be supported as long as it is supported by Apple but all future plug-in development will target the iOS14+ version .   
 
 
 ## What’s Ahead
@@ -104,7 +61,6 @@ Auto hiding of splash screen needs to be disabled in config.xml
 <preference name="AutoHideSplashScreen" value="false" />
 ```
 
-The plugin as shipped enables the minimum supported version of Swift.  Unless it is necessary to use this version (4.0) it is strongly recommended to build with Swift 5.
 
 ## Getting Started
 
@@ -146,7 +102,7 @@ viewPropJSON =
 Many properties, but in most cases the defaults work just fine.  After creating the properties, show the Split View:
 
 ```javascript
-  cordova.plugins.SplitView.showView(viewPropJSON,viewPropPrimary,viewPropSecondary,viewPropSup,viewPropCompact,null,null);
+  splitview.showView(viewPropJSON,viewPropPrimary,viewPropSecondary,viewPropSup,viewPropCompact,null,null);
 ```
 
 The child views have to initilize message and event handling.  
@@ -156,8 +112,8 @@ For example:
 ```javascript
 function onDeviceReady() {
     navigator.splashscreen.hide();
-    cordova.plugins.SplitView.message = recievedMessage;
-    cordova.plugins.SplitView.action = handleEvents;
+    splitview.message = recievedMessage;
+    splitview.action = handleEvents;
 }
 
 function recievedMessage(item) {
@@ -165,7 +121,7 @@ function recievedMessage(item) {
 }
 
 function handleEvents(event,data) {
-    if((event === cordova.plugins.SplitView.viewEvents.buttonEvent) && (data === "rightTap")) {
+    if((event === splitview.viewEvents.buttonEvent) && (data === "rightTap")) {
         //do something
     }
 }
@@ -176,29 +132,22 @@ The plugin sets the version of Swift to 4.0, the minimum needed.  Bumping the ve
 
 ## Quirks
 
-The plug-in hides quirky behavior as much as possible but there are issues that resist being hidden. Many of the following quirks are not present in iOS26. If your app supports earlier iOS versions, be sure to test these versions too.  
+The plug-in hides quirky behavior as much as possible but there are issues that resist being hidden. Many of the following quirks are not present in iOS26+. If your app supports earlier iOS versions, be sure to test these versions too.  
 
 Large titles, insets, and Scroll Edge behavior are trouble spots.
 
 In this version, large-title navigation bars are mostly limited to the primary view or compact-view tabs.
 
-Compact Tab Bar views need to set the initial bar appearance after which the plug-in manages appearance.
+Pre iOS26, Compact Tab Bar views need to set the initial bar appearance after which the plug-in manages appearance.
 
 **Horizontal Scroll Bars and scrolling**
 
 In some cases, despite what CSS seems to dictate, horizontal scrolling is enabled and horizontal scroll bars may appear (the content will snap back in to place, but the process is visually unappealing). There are two attributes that prevent this behavior: “horizScrollBarInvisible” and “preventHorizScroll”.  One makes the bar invisible, the other prevents horizontal scrolling.
 
-**CSS html vs body**
+**CSS dvh/dvw **
 
-Side effects of styling choices can cause navigation bar and scroll bar appearance issues that don’t happen in a normal full-view app (which doesn’t have navigation bars).  See the Demo App for examples.
+When contentInsetAdjustmentBehavior = "never" (as is the case when "viewport-fit=cover" is used) "dv/dw" should be used to prevent large titles from collapsing.   When contentInsetAdjustmentBehavior = "always"  the view will layout incorrectly unless "dvh/dvw" is used. 
 
-**Compact View Tabs**
-
-The compact view is a single webView that is moved between tabs.  WebView Content is updated on tab selection.  When switching between tabs that have Large Titles, scroll-to-top is sometimes necessary after a transition from a scrolling to a non-scrolling view.  Future versions of the plugin will support multiple tab webviews which will make tab transitions easier to manage.  See the Demo App for an example.
-
-**Launch Image**
-
-If launch images are missing, some configurations will initially display incorrectly. 
 
 ## Large Titles, Insets, and Scrolling
 
@@ -206,28 +155,27 @@ With a small-title view, everything pretty much just works. Large-title views op
 
 ### Large Titles
 
-Large Titles can be used in any tab of a compact tab view. They can also be used in all split views (Primary, Secondary, and Supplimentary) if a TabView is used for the compact case.  If an app doesn't have a separate compact view then Large Titles are limited to the primary view unless all titles are large and never change (by scrolling, for example.)
+Large Titles can be used in any tab of a compact tab view.  To maintain Duo compatibility,  Regular size class Large Titles are limited to the primary view .
 
 ### Insets
 
-The plugin partially handles inset behavior which roughly speaking is the process of shrinking content to accomodate safe areas, large navigation bar titles, and the like. There are, however, inset management choices that affect webview behavior. There are three ways we deal with insets: the contentInsetAdjustmentBehavior property, the viewport-fit=cover property of the "viewport" meta tag, and the set of "safe-area-inset-" css environment variables.
+Inset behavior which roughly speaking is the process of shrinking content to accomodate safe areas, large navigation bar titles, and the like. There are, however, inset management choices that affect webview behavior. There are three ways we deal with insets: the contentInsetAdjustmentBehavior property, the viewport-fit=cover property of the "viewport" meta tag, and the set of "safe-area-inset-" css environment variables.
 
 What we're concerned with is the way in which insets affect our webviews and their containers.  Small-title navigation bars or views with hidden title bars are easier to handle. The case to pay special attention to is a notched phone in landscape orientation. 
 
 How the webview handles height and width properties is impacted by inset-handling options.  
 
-    
-
+On iPhone Duo, navigation bars in some cases appear differently, especially when contentInsetAdjustmentBehavior = "never".       
 
 **contentInsetAdjustmentBehavior:**
 
-There are two options:  "never" and "always".  "never" does not adjust insets. "always" takes safe area insets into account.  
-
+There are two options:  "never" and "always".  "never" does not adjust insets. "always" takes safe area insets into account.
+  
 If contentInsetAdjustmentBehavior = "never", fixed-position elements remain fixed, otherwise the elements will move when insets change (scrolling a large-title view will cause this.)
 
 Transition to a large title while scrolling is smoother when contentInsetAdjustmentBehavior = "always" is used. 
 
-Width/height and padding will differ depending on option.  For example, using vh/vw or %, and padding choices will depend on the inset option. See the Demo App for examples. 
+Width/height and padding will differ depending on option.  For example, using vh/vw, dvh/dvw, or %, and padding choices will depend on the inset option. See the Demo App for examples. 
 
 **viewport-fit=cover property:**
 
@@ -235,10 +183,14 @@ The viewport-fit=cover property of the "viewport" meta tag sets contentInsetAdju
   
 **safe-area-inset:**
 
- These environment variables can be used to inset content.  For example:
+ These environment variables can be used to inset content when viewport-fit=cover.  For example:
 
 ```javascript 
-     padding: env(safe-area-inset-top, 0px) env(safe-area-inset-left, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+
 ```
  
  See the Demo App for examples.  
@@ -288,7 +240,7 @@ Left and right buttons on the Navigation Bar are supported. Both buttons support
 
 ## Navigation Bar Appearance
 
-Large Titles can be used in any tab of a compact tab view. They can also be used in all split views (Primary, Secondary, and Supplimentary) if a TabView is used for the compact case.  If an app doesn't have a separate compact view then Large Titles are limited to the primary view unless all titles are large and never change (by scrolling, for example.)
+Large Titles can be used in any tab of a compact tab view. To maintain Duo compatibility, Large Titles are limited to the primary view.
 
 There is an option to hide the bar (the "hideNavigationBar" property).
 
@@ -296,8 +248,9 @@ There is an option to hide the bar (the "hideNavigationBar" property).
 
 
 ### showView
+
 ```javascript
-cordova.plugins.SplitView.showView (splitViewProps, primaryProps, secondaryProps, supProps, compactProps, success, error)
+splitview.showView (splitViewProps, primaryProps, secondaryProps, supProps, compactProps, success, error)
 ```
 
 Show  split view.  
@@ -317,8 +270,9 @@ Default is a modal split view.  Optionally the split view can be made the root v
 
 
 ### display
+
 ```javascript
-cordova.plugins.SplitView.display (show_hide, view, success, error)
+splitview.display (show_hide, view, success, error)
 ```
 
 Present or dismiss view.  
@@ -334,8 +288,9 @@ Present or dismiss view.
 See Apple UISplitViewController show/hide documentation for additional details.
 
 ### setSplitViewProperties 
+
 ```javascript
-cordova.plugins.SplitView.setSplitViewProperties  (properties, success, error)
+splitview.setSplitViewProperties  (properties, success, error)
 ```
 
 Set properties on Split View.  Some properties can only be set on creation (showView)  
@@ -349,8 +304,9 @@ Set properties on Split View.  Some properties can only be set on creation (show
 
 
 ### setProperties 
+
 ```javascript
-cordova.plugins.SplitView.setProperties (properties, success, error)
+splitview.setProperties (properties, success, error)
 ```
 
 Set properties on Split View child view.  Some properties can only be set on creation (showView)  
@@ -364,12 +320,13 @@ Set properties on Split View child view.  Some properties can only be set on cre
 
 ```javascript
 let viewProps ='{ "barButtonRight": {"type":"system","identifier": "rightTap","title":"'+testButtonOptions[testButtonIndex]+'"} }';
-cordova.plugins.SplitView.setProperties(viewProps,null,null);
+splitview.setProperties(viewProps,null,null);
 ```
 
 ### initChild  
+
 ```javascript
-cordova.plugins.SplitView.initChild  ()
+splitview.initChild  ()
 ```
 
 Initialize Split View child.
@@ -378,8 +335,9 @@ Call when ready to receive messages.
 
 
 ### selectTab  
+
 ```javascript
-cordova.plugins.SplitView.selectTab ( tab, success, error)
+splitview.selectTab ( tab, success, error)
 ```
 Select tab on bar
 
@@ -391,8 +349,9 @@ Select tab on bar
 
 
 ## viewAction
+
 ```javascript
-cordova.plugins.SplitView.viewAction(action,targets,data,success, error)
+splitview.viewAction(action,targets,data,success, error)
 ```
 
 perform Split View Action
@@ -416,7 +375,7 @@ Dismiss Split View
 This action will do nothing if the split view is the root view, otherwise return to root view. 
 
 ```javascript
-cordova.plugins.SplitView.viewAction("dismiss");
+splitview.viewAction("dismiss");
 ```
 
 **setCollectionProperty**
@@ -457,10 +416,8 @@ let section = 1;
 let row = 2;
 let scrollPosition = "centeredVertically"
 let msgJSON = '{"id": "selectListItem", "select": { "section": '+ section +' , "row": '+ row +' ,"scrollPosition": "' + scrollPosition + '" }}';
-cordova.plugins.SplitView.viewAction("setCollectionProperty", ["primary"],[msgJSON]);
+splitview.viewAction("setCollectionProperty", ["primary"],[msgJSON]);
 ```
-
-
 
 
 
@@ -494,8 +451,8 @@ data:  JSON
 ```javascript
 let section = 1;
 let row = 2;
-let msg1JSON = '{"id": "' + cordova.plugins.SplitView.collectionEvents.selectedListItem + '", "select": { "section": '+ section +' , "row": '+ row +' }}';
-cordova.plugins.SplitView.viewAction("fireCollectionEvent", ["secondary"],[msg1JSON]);
+let msg1JSON = '{"id": "' + splitview.collectionEvents.selectedListItem + '", "select": { "section": '+ section +' , "row": '+ row +' }}';
+splitview.viewAction("fireCollectionEvent", ["secondary"],[msg1JSON]);
 ```
 
 **scrollBar**
@@ -513,7 +470,7 @@ data:
                 
 
   ```javascript
-cordova.plugins.SplitView.viewAction("fireCollectionEvent", ["scrollBar"],["self"],["hideVert"]);
+splitview.viewAction("fireCollectionEvent", ["scrollBar"],["self"],["hideVert"]);
 ```
                   
 
@@ -600,9 +557,9 @@ data:
 
 
 ```javascript
-if (event === cordova.plugins.SplitView.viewEvents.collectionEvent) {
+if (event === splitview.viewEvents.collectionEvent) {
     const jsonMsg = JSON.parse(data);
-    if(jsonMsg.id ===  cordova.plugins.SplitView.collectionEvents.selectedListItem)
+    if(jsonMsg.id ===  splitview.collectionEvents.selectedListItem)
         displaySelection( jsonMsg.select.row,jsonMsg.select.section);
 }
 ```
@@ -611,19 +568,19 @@ if (event === cordova.plugins.SplitView.viewEvents.collectionEvent) {
 
 ### initialization
 
-  cordova.plugins.SplitView.action = [the Event Handler];
+  splitview.action = [the Event Handler];
 
 
 
 ```javascript
 function onDeviceReady() {
-    cordova.plugins.SplitView.action = handleEvents;
+    splitview.action = handleEvents;
 }
 
 
 
 function handleEvents(event,data) { 
-    if((event === cordova.plugins.SplitView.viewEvents.tabBarEvent)) {
+    if((event === splitview.viewEvents.tabBarEvent)) {
 	//do something
     }
 }
@@ -648,8 +605,6 @@ document.dispatchEvent(theEvent);
 
 
 
-
-
 ## Inter-view Messaging
 
 Send message string between views.
@@ -657,7 +612,7 @@ A message handler in the target view has to be set up—usually in onDeviceReady
 
 ### sendMessage 
 ```javascript
-cordova.plugins.SplitView.sendMessage  (destination, message, success, error)
+splitview.sendMessage  (destination, message, success, error)
 ```
 
 Send message to view.  
@@ -687,14 +642,14 @@ Received message sent by SendMessage.
 
 ### initialization
 
-  cordova.plugins.SplitView.message = [the Message Handler];
+  splitview.message = [the Message Handler];
 
 
 
 ```javascript
 
 function onDeviceReady() {
- cordova.plugins.SplitView.message = receivedMessage;;
+ splitview.message = receivedMessage;;
 }
 
 var receivedMessage = function ( messageString) {
@@ -704,9 +659,9 @@ var receivedMessage = function ( messageString) {
 ```
 
 
-##  Properties
+##  Split ViewProperties
 
-Properties are set via a JSON string.  
+ JSON Properties.  
 
 Example:
 
@@ -715,7 +670,7 @@ let redBackground = 228;
 let greenBackground = 228;
 let blueBackground = 228;
 
-viewPropJSON = '{"primaryTitle":"Primary", "secondaryTitle":"Secondary","fullscreen":true, "Style":"doubleColumn","backgroundColor":[' + redBackground+','+ greenBackground+ ',' + blueBackground+ ',' + '1]}';
+viewPropJSON = '{"primaryURL":"Primary.html", "secondaryURL":"Secondary.html","fullscreen":true, "Style":"doubleColumn","backgroundColor":[' + redBackground+','+ greenBackground+ ',' + blueBackground+ ',' + '1]}';
 ```
 
 
@@ -726,9 +681,8 @@ viewPropJSON = '{"primaryTitle":"Primary", "secondaryTitle":"Secondary","fullscr
 | supplementaryURL | String | URL of Supplementary View| supplementary.html | 
 | compactURL | String | URL of Compact View | compact.html | 
 | viewConfig | ViewConfig | View Configuration |  | 
-| primaryTitle | String | Primary view NavigationBar title |  | 
-| secondaryTitle | String | Secondary view NavigationBar title |  | 
-| supplementaryTitle | String | Supplementary view NavigationBar title |  | 
+| 
+ | 
 | usesCompact | Bool | uses compactURL/TabView for Compact View |  false | 
 | fullscreen | Bool | if SplitView is presented modally, make full screen | false | 
 | makeRoot | Bool  |  Makes SplitView the root view | false | 
@@ -746,13 +700,13 @@ viewPropJSON = '{"primaryTitle":"Primary", "secondaryTitle":"Secondary","fullscr
 | maximumSupplementaryColumnWidth | Number | Sets max width, in points, of the supplementary view | automaticDimension | 
 | minimumSupplementaryColumnWidth | Number | Sets min width, in points, of the supplementary view | automaticDimension | 
 | primaryEdge | String | Side of primary view | leading | 
-| backgroundColor | Array | Sets primary view background color that is displayed during WebView load, overrides light/dark | |
-| backgroundColorLight | Array | Sets primary view background color that is displayed during WebView load, in light mode | |
-| backgroundColorDark | Array | Sets primary view background color that is displayed during WebView load, in dark mode | |
+| backgroundColor | Array | Sets initial view background color that is displayed during WebView load, overrides light/dark | |
+| backgroundColorLight | Array | Sets initial view background color that is displayed during WebView load, in light mode | |
+| backgroundColorDark | Array | Sets initial view background color that is displayed during WebView load, in dark mode | |
 | useLaunchScreenAsBackground | Bool |Uses launch storyboard during WebView load | false|
 | showInitialSplashScreen | Bool |If useLaunchScreenAsBackground is true, show Splash Screen | true|
-| tintColor | Array | Sets Navigation Bar  tint color (bar text etc.) | |
-| barTintColor | Array | Sets Navigation Bar bar tint color (bar background) | |
+| tintColor | Array | Sets Navigation Bar  tint color (bar text etc.) pre-iOS26 | |
+| barTintColor | Array | Sets Navigation Bar bar tint color (bar background) pre-iOS26 | |
 | topColumnForCollapsingTo ProposedTopColumn | String | Provides the column to display after the split view interface collapses | |
 | displayModeForExpandingTo ProposedDisplayMode | String | Provides the display mode to use after the split view interface expands | |
 | horizScrollBarInvisible | Bool | makes horizontal scroll bar invisible without disabling scrolling | |
@@ -832,43 +786,6 @@ Currently, ViewConfig's only supported use is to specify a collectionList as the
 viewPropJSON = '{ "viewConfig": {"primary": "collectionList" }}';
 ```
 
-
-**primaryTitle**
-
-Primary view NavigationBar title.
-
-Type:   String
-
-The default is no title.
-
-```javascript
-viewPropJSON = '{"primaryTitle":"Primary" }';
-```
-
-**secondaryTitle**
-
-Secondary view NavigationBar title.
-
-Type:   String
-
-The default is no title.
-
-```javascript
-viewPropJSON = '{"secondaryTitle":"Secondary" }';
-```
-
-
-**supplementaryTitle**
-
-Supplementary view NavigationBar title.
-
-Type:   String
-
-The default is no title.
-
-```javascript
-viewPropJSON = '{"supplementaryTitle":"Supplementary” }';
-```
 
 **usesCompact**
 
@@ -1162,7 +1079,6 @@ See Apple UISplitViewController Documentation for additional info.
 **backgroundColor**
 
 Sets primary view background color that is displayed during WebView load, overrides backgroundColorLight/backgroundColorDark.
-Determine light/dark mode and set appropriate color. 
 
 Type:   Array
 
@@ -1223,7 +1139,7 @@ Uses launch storyboard during WebView load.
 
 Type:   Bool
 
-The default is False, use backgroundColor(Light/Dark).
+The default is False:  use backgroundColor(Light/Dark).
 
 ```javascript
 viewPropJSON = '{"useLaunchScreenAsBackground":true }';
@@ -1337,6 +1253,185 @@ viewPropJSON = '{"displayModeForExpandingToProposedDisplayMode":"oneOverSecondar
 
 See Apple UISplitViewControllerDelegate Documentation for additional details.
 
+
+
+**hideNavigationBar**
+
+ Hides the Navigation Bar
+
+Type:   Bool
+
+The default is False.
+
+```javascript
+viewPropJSON = '{"hideNavigationBar":true}';
+```
+
+
+##   Child View Properties
+
+ JSON Properties.  
+
+| Property | Type | Description | Default |
+| --- | --- | --- | --- | 
+| navBarProperties | BarProperties |Bar Properties| |
+| useLaunchScreenAsBackground | Bool |Uses launch storyboard during WebView load | false|
+| showInitialSplashScreen | Bool |If useLaunchScreenAsBackground is true, show Splash Screen | true|
+| horizScrollBarInvisible | Bool | makes horizontal scroll bar invisible without disabling scrolling | false |
+| vertScrollBarInvisible | Bool | makes vertical scroll bar invisible without disabling scrolling | false |
+| preventHorizScroll | Bool | Prevents  horizontal scrolling, scrollbar remains| false |
+| contentInsetAdjustmentBehavior | InsetAdjustmentBehavior |Sets Inset Options| "never"|
+
+
+**BarProperties**
+
+| Property | Type | Description | Default |
+| --- | --- | --- | --- | 
+| title | String |NavigationBar title | ""|  
+| topEdgeEffectStyle | EdgeStyle | Edge Effect Style | "automatic" |
+| barMinimization | BarMinimization | Bar Minimization | "automatic" |
+| prefersLargeTitles | Bool | Prefers Large Titles | false |
+| topEdgeEffectHidden | Bool | Hide Edge Effect | false |
+| appearance | Appearance | Bar appearance |  |
+
+
+```javascript
+viewPropJSON = '{"navBarProperties": {"title":"Item1", "topEdgeEffectStyle": "soft","prefersLargeTitles": true,"barMinimization":"never"}}';
+```
+
+
+**title**
+
+Type:   String
+
+Navigation Bar title.
+
+```javascript
+viewPropJSON = '{"navBarProperties": {"title":"Primary"}}';
+```
+
+
+** topEdgeEffectStyle**
+
+Edge Effect Style
+
+Type:   EdgeStyle
+
+The default is "automatic".
+
+
+| EdgeStyle | Description |
+| --- | --- |
+| soft | soft edge |
+| hard | hard edge|
+| automatic | iOS decides|
+
+
+```javascript
+viewPropJSON = '{"navBarProperties": {"topEdgeEffectStyle": "soft"}}';
+```
+
+
+** barMinimization**
+
+When Navigation Bar should minimize
+
+Type:   BarMinimization
+
+The default is "automatic".
+
+
+| BarMinimization | Description |
+| --- | --- |
+| never | never minimize bar |
+| scrollDown | minimize bar on scroll down|
+| scrollUp | minimize bar on scroll up|
+| automatic | iOS decides|
+
+
+```javascript
+viewPropJSON = '{"navBarProperties": {"barMinimization":"never"}}';
+```
+
+
+**prefersLargeTitles**
+
+Prefers large Navigation Bar Titles
+
+Type:   Bool
+
+The default is False.
+
+```javascript
+viewPropJSON = '{"navBarProperties": {"prefersLargeTitles":true}}';
+```
+
+
+** topEdgeEffectHidden**
+
+Hides Top Edge Effect
+
+Type:   Bool
+
+The default is False.
+
+```javascript
+viewPropJSON = '{"navBarProperties": {"topEdgeEffectHidden":true}}';
+```
+
+
+** appearance**
+
+Navigation Bar appearance.  This only applies to pre iOS26 devices.  
+In the future, additional attributes may be added.
+
+Type:   Appearance
+
+| Property | Type | Description | Default |
+| --- | --- | --- | --- | 
+| background | Background |Background appearance | "none"|  
+
+
+| Background | Description |
+| --- | --- |
+| none | no background |
+| transparent | transparent background|
+| opaque | opaque background|
+| default | iOS decides|
+
+
+```javascript
+viewPropJSON = '{"navBarProperties": {"appearance": "opaque"}}';
+```
+
+**useLaunchScreenAsBackground**
+
+If true, show storyboard Splash Screen
+If false, use specified background color as a single-color Splash Screen
+
+
+Type:   Bool
+
+The default is False.
+
+```javascript
+viewPropJSON = '{"navBarProperties": {"useLaunchScreenAsBackground":true}}';
+```
+
+**showInitialSplashScreen**
+
+The column will not show an initial view.  Useful for embedded case.
+
+
+Type:   Bool
+
+The default is True.
+
+```javascript
+viewPropJSON = '{"navBarProperties": {"showInitialSplashScreen":false}}';
+```
+
+
 **horizScrollBarInvisible**
 
 Makes horizontal scroll bar invisible without disabling scrolling
@@ -1346,7 +1441,7 @@ Type:   Bool
 The default is False.
 
 ```javascript
-viewPropJSON = '{"horizScrollBarInvisible":true }';
+viewPropJSON = '{"navBarProperties": {"horizScrollBarInvisible":true}}';
 ```
 
 **vertScrollBarInvisible**
@@ -1358,7 +1453,7 @@ Type:   Bool
 The default is False.
 
 ```javascript
-viewPropJSON = '{"vertScrollBarInvisible":true }';
+viewPropJSON = '{"navBarProperties": {"vertScrollBarInvisible":true}}';
 ```
 
 **preventHorizScroll**
@@ -1370,11 +1465,11 @@ Type:   Bool
 The default is False.
 
 ```javascript
-viewPropJSON = '{"preventHorizScroll":true }';
+viewPropJSON = '{"navBarProperties": {"preventHorizScroll":true}}';
 ```
 
 
-**contentInsetAdjustmentBehavior**
+**InsetAdjustmentBehavior**
 
  The way in which  safe area insets are added to the adjusted content inset.
  The importance of this property is how it affects a webview and its container. 
@@ -1385,10 +1480,11 @@ Type:   Bool
 The default is "never".
 
 
-| contentInsetAdjustmentBehavior | Description |
+| InsetAdjustmentBehavior | Description |
 | --- | --- |
 | never | Don't adjust insets |
 | always | Always include safe area insets|
+| auto | iOS decides|
 
 
 If "never" is selected, fixed position elements will remain fixed.  If "always" is selected, fixed elements will change position when insets change such as when the Navigation Bar title changes size on scrolling.
@@ -1396,19 +1492,8 @@ If "never" is selected, fixed position elements will remain fixed.  If "always" 
 See the "Large Titles, Insets, and Scrolling" section for additional details.
 
 ```javascript
-viewPropJSON = '{"contentInsetAdjustmentBehavior":"auto" }';
-```
+viewPropJSON = '{"navBarProperties": {"contentInsetAdjustmentBehavior": "always"}}';
 
-**hideNavigationBar**
-
- Hides the Navigation Bar
-
-Type:   Bool
-
-The default is False.
-
-```javascript
-viewPropJSON = '{"hideNavigationBar":true }';
 ```
 
 
@@ -1524,18 +1609,17 @@ viewPropJSON = '{
 
 ## Compact View TabBar Properties
 
-Tab Bars have been both simplified and extended for 2.1.  2.1 TabBars are not compatible with the 2.0 version.
+Tab Bars have been both simplified and extended for 2.1+.  2.1+ TabBars are not compatible with the 2.0 version.
 2.2  TabBars are extended but compatible with 2.1.
 
 | Property | Type | Description | Default |
 | --- | --- | --- | --- | 
 | tabBar | TabBar| TabBar properties |   | 
 | tabBarItems | TabBarItem| TabBar Item properties |   | 
-| tabItemsAppend | Array| Modifies selected-item message |   | 
 | selectedTabIndex | Number| Set tab index | 0  | 
 | shouldSelectTab | Bool| Select tab without interruption | true  | 
 
-**tabBar**
+**TabBar**
 
 TabBar properties
 
@@ -1545,32 +1629,32 @@ TabBar properties
 
 
 ```javascript
-viewPropJSON = ''{ "tabBar": {"tabBarAppearance": {"background": "transparent", "lockBackground": true} }}';
+viewPropJSON = ''{ "tabBar": {"tabBarAppearance": {"background": "transparent"} }}';
 ```
 
-**tabBarAppearance**
+T**abBarAppearance**
 
-Appearance options -- ignored iOS26 and later
+Appearance options -- No effect on iOS26+, for iOS18 and below.  If targeting iOS26+, this option can be ignored.
+
+
 
 | Property | Type | Description | Default |
 | --- | --- | --- | --- | 
-| background | String| appearance properties |   | 
-| lockBackground | Bool| lock appearance |   | 
+| background | Background | background appearance | "none"  | 
 
 
-**background**
+**Background**
 
-We are setting the transparency/opacity of the tab bar background.  The plug-in or the OS manages this most of the time—depends on the scroll state—but we can set the initial state or lock the state permanently with “lockBackground”
 
-Values:
+| Background | Description |
+| --- | --- |
+| none | no background |
+| transparent | transparent background|
+| opaque | current-theme-specific opaque colors|
+| default | iOS decides|
 
-transparent    — transparent background
-opaque           — current-theme-specific opaque colors
-default            — default background
+We are setting the transparency/opacity of the tab bar background.  
 
-**lockBackground**
-
-Locks the background selection regardless of scroll state. Normally, there is a scrollEdgeAppearance for fully scrolled content and a standardAppearance for partially scrolled content.
 
 
 
@@ -1579,7 +1663,9 @@ Locks the background selection regardless of scroll state. Normally, there is a 
 
 | Property | Type | Description | Default |
 | --- | --- | --- | --- | 
-| title | String | item title |   | 
+| title | String | item title | "" | 
+| hideNavBar | Bool | Hide Nav Bar | false | 
+| navBarProperties | BarProperties |Bar Properties| |
 | image | Image| item image |   | 
 | systemItem | String |system item image |  | 
 | tag | Integer| tab ID |  | 
@@ -1600,9 +1686,19 @@ Item title.
 viewPropJSON = '{"tabBarItems":[{"title":"title1", "tag": 0, "image": {"type": "symbol","name": "1.circle"}}] }';
 ```
 
-**title**
 
-Type:   String
+** hideNavBar**
+
+ Hides the Navigation Bar
+
+Type:   Bool
+
+The default is False.
+
+```javascript
+viewPropJSON = '{"tabBarItems":[{"hideNavBar":false}] }';
+```
+
 
 
 
@@ -1649,7 +1745,7 @@ function handleEvents(event,data) {
     //
     // The TabBar sends a string representaion of the tag number
     //
-    if((event === cordova.plugins.SplitView.viewEvents.tabBarEvent))  {
+    if((event === splitview.viewEvents.tabBarEvent))  {
      	if(data === “0”)
 		// do something       
     }
@@ -1673,7 +1769,7 @@ viewPropJSON = '{"selectedTabIndex”:1 }';
 **shouldSelectTab**
 
 Select tab without interruption if true. If false, a "barItemSelected" viewEvent is fired instead. The event handler needs to select the tab.
-This property can be used to prepare for transition or to prevent or delay item selection.
+This property can be used to  prevent or delay item selection.
  
 
 Type:   Bool
@@ -1683,8 +1779,6 @@ The default is true.
 ```javascript
 viewPropJSON = '{"shouldSelectTab”:false }';
 ```
-
-
 
 
 
@@ -1971,7 +2065,7 @@ viewPropJSON = '{ "barButtonRight": {"type":"text”,”title”:”Button”,�
 
 ```javascript
 function handleEvents(event,data) {
-    if((event === cordova.plugins.SplitView.viewEvents.buttonEvent))  {
+    if((event === splitview.viewEvents.buttonEvent))  {
      	if(data === “theID”)
 		// do something       
     }
@@ -2009,7 +2103,7 @@ viewPropJSON = '{"menuElements": [{"title":"Item 1"}]}';
 Type:   String
 
 Identifier that uniquely identifies event “buttonEvent” produced on menu item selection.
-When an item is selected, a view event (SplitView.viewEvents.buttonEvent) is generated with “identifier” passed as “data”. 
+When an item is selected, a view event (splitView.viewEvents.buttonEvent) is generated with “identifier” passed as “data”. 
 
 ```javascript
 viewPropJSON = '{"menuElements": [{"title":"Item 1","identifier": “m1”}]}’;
@@ -2017,7 +2111,7 @@ viewPropJSON = '{"menuElements": [{"title":"Item 1","identifier": “m1”}]}’
 
 ```javascript
 function handleEvents(event,data) {
-    if((event === cordova.plugins.SplitView.viewEvents.buttonEvent))  {
+    if((event === splitview.viewEvents.buttonEvent))  {
      	if(data === “m1”)
 		// do something       
     }
@@ -2078,7 +2172,8 @@ The Embedding Option requires an iOS 14 or later native app into which Cordova i
 
 Shows two WebViews (or an optional primary table view) framed as an iOS split view.  
 A classic split view consists of two related views:  a primary view and a secondary view.  The views can be displayed as columns if screen real estate permits.
-Classic split view is the only option for supporting pre-iOS14 devices. 
+
+Classic split view is the only option for supporting pre-iOS14 devices.  This view chould not be used for new code.
 
 The plugin can simulate a split view as the app window's root view or using the “embedding” option present the split view as a true root view.
 
@@ -2096,7 +2191,7 @@ The Demo App shows the available plugin options, as well as using the plugin "em
 
 ### show
 ```javascript
-cordova.plugins.SplitView.show(primaryURL, secondaryURL, success, error)
+splitview.show(primaryURL, secondaryURL, success, error)
 ```
 
 Show modal split view
@@ -2114,7 +2209,7 @@ Set attributes before calling.
 
 ### initSplitView
 ```javascript
-cordova.plugins.SplitView.initSplitView()
+splitview.initSplitView()
 ```
 
 Initialize split view
@@ -2126,7 +2221,7 @@ Must be called at least once before “show”.  Sets attributes to defaults.
 
 ### primaryItemSelected
 ```javascript
-cordova.plugins.SplitView.primaryItemSelected(itemString)
+splitview.primaryItemSelected(itemString)
 ```
 
 Notifies Secondary View of action in Primary View
@@ -2140,7 +2235,7 @@ Notifies Secondary View of action in Primary View
 
 ### initSecondary
 ```javascript
-cordova.plugins.SplitView.initSecondary(itemString)
+splitview.initSecondary(itemString)
 ```
 
 Typically called  immediately after "device ready”. Call when ready to receive messages from Primary view.
@@ -2149,7 +2244,7 @@ Typically called  immediately after "device ready”. Call when ready to receive
 
 ### sendResults
 ```javascript
-cordova.plugins.SplitView.sendResults(resultsString)
+splitview.sendResults(resultsString)
 ```
 
 Return results to Parent View
@@ -2185,7 +2280,7 @@ Return results to Parent View
 Set  primary view NavigationBar title
 
 ```javascript
-cordova.plugins.SplitView.primaryTitle = "Primary";
+splitview.primaryTitle = "Primary";
 ```
 
 <strong>secondaryTitle</strong>
@@ -2193,7 +2288,7 @@ cordova.plugins.SplitView.primaryTitle = "Primary";
 Set  secondary view NavigationBar title
 
 ```javascript
-cordova.plugins.SplitView.secondaryTitle = "Secondary";
+splitview.secondaryTitle = "Secondary";
 ```
 
 <strong>leftButtonTitle</strong>
@@ -2201,7 +2296,7 @@ cordova.plugins.SplitView.secondaryTitle = "Secondary";
 Sets primary view NavigationBar left button title. If a title is not provided, the button is not shown
 
 ```javascript
-cordova.plugins.SplitView.leftButtonTitle = “Left”;
+splitview.leftButtonTitle = “Left”;
 ```
 
 <strong>rightButtonTitle</strong>
@@ -2209,7 +2304,7 @@ cordova.plugins.SplitView.leftButtonTitle = “Left”;
 Sets primary view NavigationBar right button title. If a title is not provided, the button is not shown
 
  ```javascript
- cordova.plugins.SplitView.rightButtonTitle = “Right”;
+ splitview.rightButtonTitle = “Right”;
 ```
 
 <strong>useTableView</strong>
@@ -2218,7 +2313,7 @@ Use Table View as Primary view (true) or WebView (false)
 Default is WebView
 
 ```javascript
-cordova.plugins.SplitView.useTableView = true;
+splitview.useTableView = true;
 ```
 
 <strong>displayModeButtonItem</strong>
@@ -2226,7 +2321,7 @@ cordova.plugins.SplitView.useTableView = true;
 Changes display mode.  See Apple UISplitViewController Documentation for additional details.
 
 ```javascript
-cordova.plugins.SplitView.displayModeButtonItem= false;
+splitview.displayModeButtonItem= false;
 ```
 
 <strong>fullscreen</strong>
@@ -2236,7 +2331,7 @@ Changes presentation style of split view to full screen.
 Set this to make the split view full screen.  This is necessary to simulate a root view. 
 
 ```javascript
-cordova.plugins.SplitView.fullscreen= true;
+splitview.fullscreen= true;
 ```
 
 The Width properties are handled automatically by iOS unless overridden by the following properties:
@@ -2247,7 +2342,7 @@ Preferred relative width of the primary view.   Number between 0.0 and 1.0   Per
 See Apple UISplitViewController Documentation for additional details.
 
 ```javascript
-cordova.plugins.SplitView.preferredPrimaryColumnWidthFraction= 0.5;
+splitview.preferredPrimaryColumnWidthFraction= 0.5;
 ```
 
 
@@ -2256,7 +2351,7 @@ cordova.plugins.SplitView.preferredPrimaryColumnWidthFraction= 0.5;
 Sets min width, in points, of the primary view. See Apple UISplitViewController Documentation for additional details.
 
 ```javascript
-cordova.plugins.SplitView.minimumPrimaryColumnWidth = 100.0
+splitview.minimumPrimaryColumnWidth = 100.0
 ```
 
 <strong>maximumPrimaryColumnWidth</strong>
@@ -2264,13 +2359,13 @@ cordova.plugins.SplitView.minimumPrimaryColumnWidth = 100.0
 Sets max width, in points, of the primary view . See Apple Documentation for UISplitViewController.
 
 ```javascript
-cordova.plugins.SplitView.maximumPrimaryColumnWidth = 100.0
+splitview.maximumPrimaryColumnWidth = 100.0
 ```
 
 
 ### barTintColor
 ```javascript
-cordova.plugins.SplitView.barTintColor(red,green,blue)
+splitview.barTintColor(red,green,blue)
 ```
 
 Sets Navigation Bar bar tint color (bar background) 
@@ -2286,7 +2381,7 @@ See Apple Docs for additional details.
 
 ### tintColor
 ```javascript
-cordova.plugins.SplitView.tintColor(red,green,blue)
+splitview.tintColor(red,green,blue)
 ```
 
 Sets Navigation Bar  tint color (bar text etc.) 
@@ -2301,7 +2396,7 @@ See Apple Docs for additional details.
 
 ### primaryBackgroundColor
 ```javascript
-cordova.plugins.SplitView.primaryBackgroundColor(red,green,blue)
+splitview.primaryBackgroundColor(red,green,blue)
 ```
 
 Sets primary view background color
@@ -2315,7 +2410,7 @@ Sets primary view background color
 
 ### secondaryBackgroundColor
 ```javascript
-cordova.plugins.SplitView.secondaryBackgroundColor(red,green,blue)
+splitview.secondaryBackgroundColor(red,green,blue)
 ```
 
 Sets secondary view background color
@@ -2353,12 +2448,12 @@ Only available in parent view.
 
 ```javascript
 var onViewClosed = function ( results,status) {
-    if(status == cordova.plugins.SplitView.dismissType.left) {
+    if(status == splitview.dismissType.left) {
         //do something
     }
 }
 
-cordova.plugins.SplitView.closed = onViewClosed;
+splitview.closed = onViewClosed;
 ```
 
 ### selected
@@ -2380,5 +2475,75 @@ var onSelected = function ( itemString) {
     //do something
 }
 
-cordova.plugins.SplitView.selected= onSelected;
+splitview.selected= onSelected;
 ```
+
+
+
+##  Update History
+
+
+##  2.4.5
+
+Disabled earlier-versions workarounds in iOS 26/27 that caused a cosmetic bug in iOS 27. Apple has removed the floating sidebars from iOS 27.  The plugin handles this change but be aware of things like background images if you wish to support iOS 26 too. See the Demo App to compare behaviors of new and old versions of iOS.
+ - https://github.com/j-crosson/cordova-plugin-split-view-demo
+
+
+## 2.4.4
+
+* Transparent background option for Webviews. For iOS26 and later Liquid Glass effects.
+* Additional background/splashscreen options.
+
+Check out the Demo App to see the iOS 26 transparent background option as well as embedding using the new background/splashscreen options.
+ - https://github.com/j-crosson/cordova-plugin-split-view-demo
+
+## 2.4.3
+
+The only important change is a fix for a memory leak in tabs.  An update is not necessary if you're not using tabs.  
+
+## 2.4.2
+
+* Bug fixes and updates for latest versions of iOS and Cordova.
+* Collection View updated to support View-Json demo.
+
+Newer versions of iOS have far fewer quirks than the minimum supported version. Be sure to test apps with the app's minimum supported version.
+
+## 2.4.1
+
+* Update for Cordova iOS 7.0
+
+## 2.4
+
+* New inset options
+* Hide-Navigation-Bar option
+* New TabBar options
+
+
+## 2.3
+* Collection View List (replaces classic-view TableView option)
+
+![ ](https://raw.githubusercontent.com/j-crosson/cordova-plugin-split-view/main/images/collectionViewFull.png)
+
+* Bug fixes
+
+## 2.2
+* Large Navigation Bar Titles in Primary View
+* Navigation Bar for Compact Tab View
+* Tab Bar Appearance options
+* Scrollbar  options
+* iOS 15 Appearance updates
+
+## 2.1
+* Navigation Bar buttons and context menus. 
+* Additional tab bar options, updated interface
+
+## 2.0
+* Supports either iOS14 and later  column-style layouts with two or three columns, or the classic split view. 
+* Supports separate compact-view tab bar.
+* Set properties via json.
+* Similar behavior for embedding and non-embedding cases.
+
+
+Except for the classic split view, this version no longer supports the TableView option.  Newer versions use a CollectionView. 
+Classic split view will be supported as long as it is supported by Apple but all future plug-in development will target the iOS14+ version .   
+

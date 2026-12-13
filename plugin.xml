@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<plugin id="cordova-plugin-splitview" version="2.4.5" xmlns="http://apache.org/cordova/ns/plugins/1.0" xmlns:android="http://schemas.android.com/apk/res/android">
+<plugin id="cordova-plugin-splitview" version="2.4.6" xmlns="http://apache.org/cordova/ns/plugins/1.0" xmlns:android="http://schemas.android.com/apk/res/android">
     <name>SplitView</name>
     <engines>
         <engine name="cordova-ios" version=">=8.0.0" />
@@ -7,13 +7,13 @@
     <description>Native iOS Split View</description>
     <author>Cedtris</author>
     <license>MIT</license>
-    <js-module name="SplitView" src="www/SplitView.js">
-        <clobbers target="cordova.plugins.SplitView" />
+    <js-module  src="www/SplitView.js" name="splitview">
+        <clobbers target="splitview" />
     </js-module>
     <platform name="ios">
         <config-file target="config.xml" parent ="/*">
             <feature name ="SplitView">
-                <param name ="ios-package" value="SplitView" />
+                <param name ="ios-package" value="SplitView"/>
             </feature>
         </config-file>
         <header-file src="src/ios/SplitBridge.h" type="BridgingHeader" />
@@ -26,6 +26,8 @@
         <source-file src ="src/ios/LegacyTableView.swift" />
         <source-file src ="src/ios/CollectionViewController.swift" />
         <source-file src ="src/ios/ViewProperties.swift" />
+        <source-file src ="src/ios/NavBarProperties.swift" />
+        <source-file src ="src/ios/ClassicChildView.swift" />
         <source-file src ="src/ios/SView.h" />
         <source-file src ="src/ios/SView.m" />
     </platform>
